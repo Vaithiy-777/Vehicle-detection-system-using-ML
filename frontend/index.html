@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusGate | Vehicle Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon"></div>
+                <h1>Vision Portal</h1>
+            </div>
+            <div class="status-indicator">
+                <span class="dot pulse"></span>
+                <span>System Active</span>
+            </div>
+        </header>
+
+        <main>
+            <div class="camera-section glass-panel">
+                <div class="panel-header">
+                    <h2>Live Stream</h2>
+                    <div class="controls">
+                        <span class="mode-label">Mode:</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="mode-toggle">
+                            <label for="mode-toggle">
+                                <span class="entry-text">ENTRY</span>
+                                <span class="exit-text">EXIT</span>
+                                <div class="switch-handle"></div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="video-container">
+                    <!-- Stream directly from backend endpoint -->
+                    <img id="video-feed" src="/video_feed" alt="Camera Feed Loading..." crossorigin="anonymous">
+                    <div class="scanner-line"></div>
+                </div>
+            </div>
+
+            <div class="data-section glass-panel">
+                <div class="panel-header">
+                    <h2>Recent Logs</h2>
+                    <button id="refresh-btn" class="icon-btn" title="Refresh Data">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2"
+                            fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <table id="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Plate Number</th>
+                                <th>Vehicle Type</th>
+                                <th>Log Type</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-body">
+                            <!-- Data injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
