@@ -39,6 +39,11 @@ def get_logs(db: Session = Depends(get_db), limit: int = 20):
     logs = db.query(VehicleLog).order_by(VehicleLog.timestamp.desc()).limit(limit).all()
     return logs
 
+@app.get("/api/logs/search", response_model=List[LogResponse])
+def search_logs(q: str, db: Session = Depends(get_db)):
+    logs = db.query(VehicleLog).filter(VehicleLog.plate_number.ilike(f"%{q}%")).order_by(VehicleLog.timestamp.desc()).all()
+    return logs
+
 @app.get("/api/mode")
 def fetch_mode():
     return {"mode": get_mode()}

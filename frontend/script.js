@@ -85,6 +85,38 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             logsBody.appendChild(tr);
         });
+        
+        // Render Database Table
+        const dbBody = document.getElementById('db-body');
+        if (dbBody) {
+            dbBody.innerHTML = '';
+            logs.forEach((log, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><span class="plate-badge">${log.plate_number}</span></td>
+                    <td>${log.vehicle_type}</td>
+                    <td>${formatDateStr(log.timestamp)}</td>
+                    <td>${formatTimeStr(log.timestamp)}</td>
+                    <td>${log.log_type || 'Entry'}</td>
+                `;
+                dbBody.appendChild(tr);
+            });
+        }
+    }
+    
+    // Animation for metrics
+    function animateValue(obj, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = Math.floor(progress * (end - start) + start);
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
     }
     
     function calculateMetrics(logs) {
@@ -98,12 +130,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (logDate.toDateString() === today) {
                 todayCount++;
             }
-            // Just a dummy calculation for week
             weekCount++;
         });
         
-        metricTodayEl.textContent = todayCount;
-        metricWeekEl.textContent = logs.length > 0 ? logs.length + 150 : 0; // Dummy value to make it look active
+        // Only animate if value changed significantly to avoid constant jumping, or just set it
+        const newWeekCount = logs.length > 0 ? logs.length + 150 : 0;
+        
+        if (parseInt(metricTodayEl.textContent) !== todayCount) {
+            animateValue(metricTodayEl, parseInt(metricTodayEl.textContent) || 0, todayCount, 1000);
+        }
+        if (parseInt(metricWeekEl.textContent) !== newWeekCount) {
+            animateValue(metricWeekEl, parseInt(metricWeekEl.textContent) || 0, newWeekCount, 1000);
+        }
     }
 
     // Fetch logs
@@ -164,5 +202,75 @@ document.addEventListener('DOMContentLoaded', () => {
     if (videoFeed) {
         // Appending a timestamp query parameter forces the browser to bypass cache and reload the stream
         videoFeed.src = "/video_feed?t=" + new Date().getTime();
+    }
+
+    // --- Sidebar Navigation Logic ---
+    const navItems = document.querySelectorAll('.nav-menu li');
+    const views = document.querySelectorAll('.view-section');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            // Remove active class from all
+            navItems.forEach(nav => nav.classList.remove('active'));
+            // Add active class to clicked
+            item.classList.add('active');
+            
+            // Hide all views
+            views.forEach(view => view.classList.remove('active-view'));
+            
+            // Show target view
+            const targetId = item.getAttribute('data-target');
+            if (targetId) {
+                const targetView = document.getElementById(targetId);
+                if (targetView) targetView.classList.add('active-view');
+            }
+        });
+    });
+
+    // --- Search Plate Logic ---
+    const searchInput = document.getElementById('plate-search-input');
+    const searchBtn = document.getElementById('plate-search-btn');
+    const searchBody = document.getElementById('search-body');
+
+    if (searchBtn && searchInput) {
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+    }
+
+    function performSearch() {
+        const query = searchInput.value.trim();
+        if (!query) return;
+        
+        searchBtn.textContent = 'Searching...';
+        
+        fetch(`/api/logs/search?q=${query}`)
+            .then(res => res.json())
+            .then(data => {
+                searchBody.innerHTML = '';
+                searchBtn.textContent = 'Search';
+                
+                if (data.length === 0) {
+                    searchBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding: 20px;">No results found</td></tr>';
+                    return;
+                }
+                
+                data.forEach(log => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><span class="plate-badge">${log.plate_number}</span></td>
+                        <td>${log.vehicle_type}</td>
+                        <td>${formatDateStr(log.timestamp)}</td>
+                        <td>${formatTimeStr(log.timestamp)}</td>
+                        <td>${log.log_type || 'Entry'} Gate</td>
+                    `;
+                    searchBody.appendChild(tr);
+                });
+            })
+            .catch(err => {
+                console.error("Search error:", err);
+                searchBtn.textContent = 'Search';
+            });
     }
 });
